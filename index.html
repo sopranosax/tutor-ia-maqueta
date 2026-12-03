@@ -86,6 +86,15 @@
   .ctrl{display:flex;gap:6px;align-items:center;font-size:13px;color:#5B6676}
   .ctrl select{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:6px;padding:4px}
   @media (prefers-reduced-motion: reduce){.float,.conf,.shake{animation:none}.conf{display:none}}
+  .earn{display:block;width:fit-content;margin-top:6px;background:var(--teal);color:#fff;font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:12px;animation:pop .35s ease}
+  .m.yo .earn{background:var(--amber);color:var(--navy)}
+  .m.sys{align-self:center;max-width:92%;background:#FBE9E4;color:#8A3B26;font-size:13px;border-radius:8px;text-align:center}
+  .m.re{background:#FFF0EA;border:1px solid var(--coral)}
+  .m.confused{background:#7E5A8A}
+  .sess{margin-left:auto;flex:none;background:var(--teal);color:#fff;font-weight:700;transition:transform .3s}
+  .sess.bump{transform:scale(1.25)}
+  #pause[disabled]{opacity:.45;cursor:default}
+  .paused-note{display:none;align-self:center;background:var(--navy);color:#fff;font-size:12.5px;padding:4px 10px;border-radius:10px}
   @keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
   .composer{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
   .composer input{flex:1;min-width:200px;border:1px solid var(--line);border-radius:8px;padding:9px;font:inherit}
@@ -188,12 +197,13 @@
     </div>
 
     <div class="card chat">
-      <div class="chathead"><button class="av" id="avatarChat" title="Configura tu tutor" aria-label="Configura tu tutor"></button><h2><span id="tnameH">Tutor IA</span> · Unidad 3: Costos y punto de equilibrio</h2></div>
+      <div class="chathead"><button class="av" id="avatarChat" title="Configura tu tutor" aria-label="Configura tu tutor"></button><h2><span id="tnameH">Tutor IA</span> · Unidad 3: Costos y punto de equilibrio</h2><span class="pill sess" id="sess">Esta sesión: +0 XP</span></div>
       <div class="msgs" id="msgs"></div>
       <div class="typing" id="typing"><span></span><span></span><span></span></div>
       <div class="composer">
         <input id="inp" placeholder="Escribe tu pregunta…" disabled>
         <button class="btn b-amber" id="play">▶ Reproducir ejemplo</button>
+        <button class="btn b-navy" id="pause" disabled>⏸ Pausa</button>
         <button class="btn b-ghost" id="hint" disabled>Dame una pista</button>
         <button class="btn b-ghost" id="reset">Reiniciar</button>
         <label class="ctrl">Velocidad <select id="spd"><option value="0.6">Rápida</option><option value="1" selected>Normal</option><option value="1.6">Pausada</option></select></label>
@@ -369,13 +379,13 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v)
 let AC=null,soundOn=true;
 function tone(f,d,type,vol,when){if(!soundOn)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t=AC.currentTime+(when||0);const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||0.06,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+0.05)}catch(e){}}
 const sfx={pop:()=>tone(660,0.12,'sine',0.05),send:()=>tone(440,0.09,'triangle',0.04),xp:()=>{tone(880,0.1,'triangle',0.06);tone(1175,0.16,'triangle',0.06,0.09)},
- win:()=>[523,659,784,1047].forEach((f,k)=>tone(f,0.28,'triangle',0.07,k*0.11)),wrong:()=>{tone(230,0.18,'sawtooth',0.03);tone(190,0.24,'sawtooth',0.03,0.13)},tick:()=>{tone(1320,0.07,'square',0.025);tone(1760,0.09,'square',0.025,0.07)}};
+ win:()=>[523,659,784,1047].forEach((f,k)=>tone(f,0.28,'triangle',0.07,k*0.11)),wrong:()=>{tone(230,0.18,'sawtooth',0.03);tone(190,0.24,'sawtooth',0.03,0.13)},note:()=>{tone(587,0.12,'sine',0.05);tone(494,0.18,'sine',0.05,0.12)},tick:()=>{tone(1320,0.07,'square',0.025);tone(1760,0.09,'square',0.025,0.07)}};
 document.getElementById('snd').onclick=e=>{soundOn=!soundOn;e.target.textContent='Sonido: '+(soundOn?'activado':'apagado');if(soundOn)sfx.tick()};
 let xp=320;
 function addXP(n,el){xp+=n;const x=document.getElementById('xp');x.textContent=xp+' XP';document.getElementById('xpBar').style.width=Math.min(100,xp/5)+'%';sfx.xp();
  const r=(el||x).getBoundingClientRect();const f=document.createElement('div');f.className='float';f.textContent='+'+n+' XP';f.style.left=(r.left+r.width/2-30)+'px';f.style.top=(r.top-10)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),1500)}
 function confetti(n){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const cols=['#F2A900','#2A9D8F','#E76F51','#3D5A80','#14213D'];for(let k=0;k<n;k++){const c=document.createElement('div');c.className='conf';c.style.left=Math.random()*100+'vw';c.style.background=cols[k%5];c.style.animationDuration=(1.6+Math.random()*1.6)+'s';c.style.animationDelay=(Math.random()*0.4)+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),3800)}}
-function medal(){const m=document.getElementById('medal');m.classList.add('on');document.getElementById('bdgPE').classList.add('on');sfx.win();confetti(70);setTimeout(()=>addXP(50),900);setTimeout(()=>m.classList.remove('on'),3200)}
+function medal(){const m=document.getElementById('medal');m.classList.add('on');document.getElementById('bdgPE').classList.add('on');sfx.win();confetti(70);setTimeout(()=>{sess+=50;document.getElementById('sess').textContent='Esta sesión: +'+sess+' XP';addXP(50)},900);setTimeout(()=>m.classList.remove('on'),3200)}
 const AV=[
  '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#F2A900"/><rect x="16" y="20" width="32" height="26" rx="8" fill="#14213D"/><circle cx="25" cy="32" r="4" fill="#F2A900"/><circle cx="39" cy="32" r="4" fill="#F2A900"/><rect x="26" y="39" width="12" height="3" rx="1.5" fill="#F2A900"/><rect x="30" y="12" width="4" height="8" fill="#14213D"/><circle cx="32" cy="11" r="3" fill="#E76F51"/></svg>',
  '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#2A9D8F"/><path d="M14 20 L22 28 L42 28 L50 20 L48 44 Q32 56 16 44Z" fill="#8C5A3C"/><circle cx="25" cy="34" r="7" fill="#fff"/><circle cx="39" cy="34" r="7" fill="#fff"/><circle cx="25" cy="34" r="3.5" fill="#14213D"/><circle cx="39" cy="34" r="3.5" fill="#14213D"/><path d="M29 41 L32 46 L35 41Z" fill="#F2A900"/></svg>',
@@ -401,7 +411,7 @@ document.getElementById('tname').oninput=e=>{D.name=e.target.value.trim()||'Tuto
 let simT=[];
 function closeCfg(){simT.forEach(clearTimeout);simT=[];document.getElementById('cfgT').classList.remove('on')}
 document.getElementById('cancelCfg').onclick=closeCfg;
-document.getElementById('saveCfg').onclick=()=>{closeCfg();T=D;paintAv();clearTimeout(timer);msgs.innerHTML='';i=0;add('ia',greet(T));['avatarBtn','avatarChat'].forEach(id=>{const e=document.getElementById(id);e.classList.remove('flash');void e.offsetWidth;e.classList.add('flash')});sfx.win();confetti(40);toast('Tu tutor ahora se llama '+T.name)};
+document.getElementById('saveCfg').onclick=()=>{closeCfg();T=D;paintAv();clearTimeout(timer);pend=null;running=false;paused=false;setPauseBtn();msgs.innerHTML='';i=0;add('ia',greet(T));['avatarBtn','avatarChat'].forEach(id=>{const e=document.getElementById(id);e.classList.remove('flash');void e.offsetWidth;e.classList.add('flash')});sfx.win();confetti(40);toast('Tu tutor ahora se llama '+T.name)};
 document.getElementById('simCfg').onclick=()=>{simT.forEach(clearTimeout);simT=[];const st=[
  ()=>{D.av=1;renderCfg();sfx.tick()},
  ()=>{const inp=document.getElementById('tname');let nm='Lumi',k=0;inp.value='';const ty=()=>{if(k<nm.length){inp.value+=nm[k++];sfx.send();simT.push(setTimeout(ty,180))}else{D.name=nm;document.getElementById('pvTxt').textContent=greet(D)}};ty()},
@@ -416,25 +426,44 @@ const script=[
  ['yo','¿Cuál es mi margen si vendo cada marraqueta a $150 y me cuesta $90 hacerla?'],
  ['ia','Buena pregunta. Antes de calcular: de esos $90, ¿qué parte cambia si haces una marraqueta más, y qué parte pagarías igual aunque no hornees nada?'],
  ['yo','La harina y la levadura cambian. El arriendo lo pago igual.'],
- ['ia','Exacto: harina y levadura son costos variables; el arriendo es fijo. Entonces, ¿cuánto te queda de cada marraqueta para cubrir el arriendo?',10],
+ ['ia','Exacto: harina y levadura son costos variables; el arriendo es fijo. Entonces, ¿cuánto te queda de cada marraqueta después de pagar sus ingredientes?',10,'Distinguió costos fijos y variables'],
  ['yo','$150 menos $90… $60.'],
- ['ia','Eso es tu margen de contribución: $60 por unidad. No es ganancia todavía: primero tiene que pagar los costos fijos. ¿Cuántas necesitas vender para cubrir $540.000 de costos fijos al mes?',10],
+ ['ia','Eso es tu margen de contribución: $60 por unidad. Ahora: ¿cuántas necesitas vender para cubrir $540.000 de costos fijos al mes?',10,'Calculó el margen de contribución'],
+ ['yo','Me perdí… si gano $60 por cada marraqueta, ¿no estoy ganando plata desde la primera que vendo?'],
+ ['sys','Señal registrada: confusión entre margen y ganancia (1 de 3). Si se repite, el tutor avisa al docente.'],
+ ['re','Es una confusión muy común; vamos con calma y con un ejemplo. Imagina que este mes vendes una sola marraqueta: te quedan $60. ¿Te alcanza para pagar el arriendo?'],
+ ['yo','No… el arriendo es $540.000. O sea, los $60 de cada marraqueta van primero a pagar el arriendo.'],
+ ['ia','¡Eso es! El margen primero cubre los costos fijos; recién después aparece la ganancia. Ahora sí: ¿cuántas marraquetas de $60 necesitas para juntar $540.000?',15,'Corrigió su idea: margen no es ganancia'],
  ['bridge','Puente con Herramientas de Productividad: en 1er semestre armaste fórmulas en Excel. ¿Lo hacemos en una planilla? Celda B1 = precio, B2 = costo variable, B3 = costos fijos… ¿qué fórmula va en B4?'],
  ['yo','=B3/(B1-B2)'],
- ['ia','¡Eso! 9.000 marraquetas al mes. Te agendé un repaso de este tema en 3 días.',25],
+ ['ia','¡Perfecto! 9.000 marraquetas al mes. Te agendé un repaso de este tema en 3 días.',25,'Armó la fórmula en Excel'],
  ['case','Caso de la semana: la Panadería La Espiga quiere saber si le conviene el horno nuevo. Ya tienes la herramienta. ¿Partimos?']
 ];
 const msgs=document.getElementById('msgs'),typing=document.getElementById('typing');
-let i=0,timer=null;
-function add(k,t){const d=document.createElement('div');const cls=k==='yo'?'yo':(k==='bridge'?'ia bridge':(k==='case'?'ia case':'ia'));d.className='m '+cls;const who=k==='yo'?'Camila':(k==='bridge'?T.name+' · puente entre asignaturas':(k==='case'?T.name+' · caso real':T.name));d.innerHTML='<span class="who">'+who+'</span>'+t;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight}
+let i=0,timer=null,lastYo=null,sess=0,paused=false,pend=null,running=false;
+function add(k,t){const d=document.createElement('div');
+ const map={yo:'yo',ia:'ia',bridge:'ia bridge','case':'ia case',sys:'sys',re:'ia re'};d.className='m '+(map[k]||'ia');
+ const who={yo:'Camila',bridge:T.name+' · puente entre asignaturas','case':T.name+' · caso real',sys:'',re:T.name+' · reorienta con un ejemplo'}[k];
+ d.innerHTML=(k==='sys'?'':'<span class="who">'+(who===undefined?T.name:who)+'</span>')+t;msgs.appendChild(d);if(k==='yo')lastYo=d;msgs.scrollTop=msgs.scrollHeight;return d}
+function later(fn,ms){clearTimeout(timer);pend={fn,ms,start:Date.now()};timer=setTimeout(()=>{pend=null;fn()},ms)}
 const spd=()=>parseFloat(document.getElementById('spd').value)||1;
 const readMs=t=>(1100+t.length*11)*spd();
-function step(){if(i>=script.length){document.getElementById('metaBar').style.width='60%';document.getElementById('metaTxt').textContent='60%';document.getElementById('streak').textContent='5';medal();return}
- const [k,t,pts]=script[i++];
- if(k==='yo'){add(k,t);sfx.send();timer=setTimeout(step,readMs(t))}
- else{typing.style.display='inline-block';msgs.appendChild(typing);msgs.scrollTop=msgs.scrollHeight;timer=setTimeout(()=>{typing.style.display='none';add(k,t);sfx.pop();if(pts)setTimeout(()=>addXP(pts,msgs.lastChild),350);timer=setTimeout(step,readMs(t))},1500*spd())}}
-document.getElementById('play').onclick=()=>{clearTimeout(timer);msgs.innerHTML='';i=0;xp=320;document.getElementById('xp').textContent='320 XP';document.getElementById('xpBar').style.width='64%';document.getElementById('bdgPE').classList.remove('on');document.getElementById('streak').textContent='4';step()};
-document.getElementById('reset').onclick=()=>{clearTimeout(timer);msgs.innerHTML='';i=0;add('ia',greet(T));document.getElementById('metaBar').style.width='35%';document.getElementById('metaTxt').textContent='35%'};
+function earn(pts,why){if(!lastYo)return;const c=document.createElement('div');c.className='earn';c.textContent='+'+pts+' XP · '+why;lastYo.appendChild(c);
+ sess+=pts;const se=document.getElementById('sess');se.textContent='Esta sesión: +'+sess+' XP';se.classList.remove('bump');void se.offsetWidth;se.classList.add('bump');setTimeout(()=>se.classList.remove('bump'),300);addXP(pts,lastYo);msgs.scrollTop=msgs.scrollHeight}
+function finish(){running=false;setPauseBtn();document.getElementById('metaBar').style.width='60%';document.getElementById('metaTxt').textContent='60%';document.getElementById('streak').textContent='5';medal()}
+function step(){if(i>=script.length){finish();return}
+ const [k,t,pts,why]=script[i++];
+ if(k==='yo'){add(k,t);sfx.send();later(step,readMs(t))}
+ else if(k==='sys'){add(k,t);sfx.note();later(step,readMs(t))}
+ else{typing.style.display='inline-block';msgs.appendChild(typing);msgs.scrollTop=msgs.scrollHeight;
+  later(()=>{typing.style.display='none';add(k,t);sfx.pop();if(pts)setTimeout(()=>earn(pts,why),450);later(step,readMs(t)+(pts?700:0))},1500*spd())}}
+function setPauseBtn(){const b=document.getElementById('pause');b.disabled=!running;b.textContent=paused?'▶ Continuar':'⏸ Pausa'}
+document.getElementById('pause').onclick=()=>{if(!running)return;
+ if(!paused){paused=true;if(pend){clearTimeout(timer);pend.ms=Math.max(300,pend.ms-(Date.now()-pend.start))}toast('Chat en pausa')}
+ else{paused=false;if(pend){const f=pend.fn;later(f,pend.ms)}}
+ setPauseBtn()};
+document.getElementById('play').onclick=()=>{clearTimeout(timer);pend=null;paused=false;running=true;msgs.innerHTML='';i=0;sess=0;lastYo=null;document.getElementById('sess').textContent='Esta sesión: +0 XP';xp=320;document.getElementById('xp').textContent='320 XP';document.getElementById('xpBar').style.width='64%';document.getElementById('bdgPE').classList.remove('on');document.getElementById('streak').textContent='4';setPauseBtn();step()};
+document.getElementById('reset').onclick=()=>{clearTimeout(timer);pend=null;paused=false;running=false;setPauseBtn();msgs.innerHTML='';i=0;sess=0;document.getElementById('sess').textContent='Esta sesión: +0 XP';add('ia',greet(T));document.getElementById('metaBar').style.width='35%';document.getElementById('metaTxt').textContent='35%'};
 document.getElementById('reset').click();
 
 document.querySelectorAll('.opt').forEach(o=>o.onclick=()=>{
