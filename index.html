@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Tutor IA híbrido Duoc · Maqueta v1.0</title>
+<style>
+  :root{--navy:#14213D;--ink:#1B2430;--amber:#F2A900;--teal:#2A9D8F;--coral:#E76F51;--steel:#3D5A80;--grey:#8D99AE;--bg:#EEF1F5;--line:#D5DAE1;--green:#6A994E}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Calibri,"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--bg)}
+  header{background:var(--navy);color:#fff;display:flex;align-items:center;gap:18px;padding:12px 24px}
+  header .logo{width:34px;height:34px;border-radius:50%;background:var(--amber);color:var(--navy);display:grid;place-items:center;font-weight:700}
+  header h1{font-size:18px;margin:0;font-weight:700}
+  header .tag{margin-left:auto;font-size:12px;background:rgba(255,255,255,.12);padding:5px 10px;border-radius:20px}
+  nav{display:flex;gap:4px;padding:0 24px;background:var(--navy)}
+  nav button{background:none;border:0;color:#C9D1DE;font:inherit;font-size:15px;padding:10px 16px;cursor:pointer;border-radius:8px 8px 0 0}
+  nav button.on{background:var(--bg);color:var(--navy);font-weight:700}
+  main{padding:20px 24px;max-width:1280px;margin:0 auto}
+  .view{display:none}.view.on{display:block}
+  .grid{display:grid;gap:16px}
+  .card{background:#fff;border-radius:12px;padding:16px;box-shadow:0 1px 3px rgba(20,33,61,.08)}
+  .muted{color:#5B6676;font-size:13px}
+  h2{font-size:17px;margin:0 0 10px;color:var(--navy)}
+  h3{font-size:14px;margin:0 0 8px;color:var(--navy)}
+  .pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:12px;background:var(--bg);color:var(--navy);margin:2px 4px 2px 0}
+  .btn{border:0;border-radius:8px;padding:8px 12px;font:inherit;font-size:14px;cursor:pointer}
+  .b-amber{background:var(--amber);color:var(--navy);font-weight:700}
+  .b-navy{background:var(--navy);color:#fff}
+  .b-ghost{background:var(--bg);color:var(--navy)}
+  .b-coral{background:var(--coral);color:#fff}
+  .b-teal{background:var(--teal);color:#fff}
+  /* Estudiante */
+  #v-est .grid{grid-template-columns:250px 1fr 300px}
+  .chat{height:520px;display:flex;flex-direction:column}
+  .msgs{flex:1;overflow-y:auto;padding:6px 4px;display:flex;flex-direction:column;gap:10px}
+  .m{max-width:78%;padding:10px 13px;border-radius:12px;font-size:14.5px;line-height:1.35;animation:pop .35s ease}
+  .m.ia{background:var(--bg);align-self:flex-start;border-top-left-radius:3px}
+  .m.yo{background:var(--steel);color:#fff;align-self:flex-end;border-top-right-radius:3px}
+  .m .who{font-size:11px;font-weight:700;opacity:.7;display:block;margin-bottom:3px}
+  .m.bridge{background:#FFF4D6;border:1px solid var(--amber)}
+  .m.case{background:#E4F4F1;border:1px solid var(--teal)}
+  .typing{align-self:flex-start;background:var(--bg);padding:10px 14px;border-radius:12px;display:none}
+  .typing span{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:var(--grey);animation:b 1s infinite}
+  .typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
+  @keyframes b{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+  @keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .composer{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .composer input{flex:1;min-width:200px;border:1px solid var(--line);border-radius:8px;padding:9px;font:inherit}
+  .bar{height:8px;background:var(--bg);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--amber);transition:width 1s}
+  .rev{display:flex;justify-content:space-between;font-size:13.5px;padding:6px 0;border-bottom:1px solid var(--bg)}
+  .rev b{color:var(--coral)}
+  /* Práctica */
+  #v-pra .grid{grid-template-columns:1fr 1fr}
+  .q{font-size:17px;margin:8px 0 12px}
+  .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;font:inherit;font-size:14.5px;cursor:pointer}
+  .opt.ok{border-color:var(--teal);background:#E4F4F1}.opt.no{border-color:var(--coral);background:#FBE9E4}
+  .fb{margin-top:10px;font-size:14px;min-height:40px}
+  .chain{display:flex;align-items:center;gap:8px;margin-top:8px}
+  .node{flex:1;background:var(--bg);border-radius:10px;padding:10px;font-size:13.5px;text-align:center}
+  .node b{display:block;color:var(--navy);font-size:14px}
+  .node.now{background:var(--amber)}
+  .arr{color:var(--grey);font-size:20px}
+  /* Docente */
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:16px}
+  .kpi .n{font-size:30px;font-weight:700;color:var(--navy)}
+  #v-doc .grid{grid-template-columns:1.6fr 1fr}
+  .alert{display:grid;grid-template-columns:10px 1fr auto;gap:12px;align-items:start;padding:12px 0;border-bottom:1px solid var(--bg);transition:opacity .4s}
+  .alert .dot{width:10px;height:10px;border-radius:50%;margin-top:6px}
+  .alert.done{opacity:.45}
+  .alert .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:300px}
+  .alert .acts .btn{font-size:12.5px;padding:6px 9px}
+  .topic{display:grid;grid-template-columns:150px 1fr 40px;gap:8px;align-items:center;font-size:13.5px;margin:7px 0}
+  .topic .bar i{background:var(--coral)}
+  .modal{position:fixed;inset:0;background:rgba(20,33,61,.45);display:none;place-items:center}
+  .modal.on{display:grid}
+  .modal .card{width:480px}
+  textarea{width:100%;height:120px;border:1px solid var(--line);border-radius:8px;padding:9px;font:inherit;font-size:14px}
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:10px;opacity:0;transition:opacity .3s}
+  .toast.on{opacity:1}
+  /* Config */
+  #v-cfg .grid{grid-template-columns:1fr 1fr 1fr}
+  .tg{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--bg);font-size:14px}
+  .sw{width:38px;height:22px;border-radius:12px;background:var(--teal);position:relative;flex:none}
+  .sw:after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:3px;right:3px}
+  .file{font-size:13.5px;padding:7px 0;border-bottom:1px solid var(--bg)}
+  footer{text-align:center;font-size:12px;color:#5B6676;padding:14px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">IA</div>
+  <h1>Tutor IA híbrido · Duoc UC</h1>
+  <span class="tag">Maqueta · datos ficticios · sin motor de IA</span>
+</header>
+<nav>
+  <button class="on" data-v="est">Estudiante</button>
+  <button data-v="pra">Práctica y repaso</button>
+  <button data-v="doc">Panel del docente</button>
+  <button data-v="cfg">Configurar el curso</button>
+</nav>
+<main>
+
+<!-- ESTUDIANTE -->
+<section class="view on" id="v-est">
+  <div class="grid">
+    <div class="grid" style="grid-template-columns:1fr;align-content:start">
+      <div class="card">
+        <h3>Camila Rojas</h3>
+        <div class="muted">Gestión Financiera para Emprendedores · Sección 003 · Sede Plaza Oeste</div>
+        <p class="muted" style="margin:10px 0 4px">Tu docente: <b style="color:var(--navy)">Prof. Andrés Soto</b></p>
+      </div>
+      <div class="card">
+        <h3>Meta de la semana</h3>
+        <div style="font-size:14px;margin-bottom:8px">Calcular el punto de equilibrio de un negocio real</div>
+        <div class="bar"><i id="metaBar" style="width:35%"></i></div>
+        <div class="muted" style="margin-top:6px"><span id="metaTxt">35%</span> · racha de 4 días</div>
+      </div>
+      <div class="card">
+        <h3>Asignaturas conectadas</h3>
+        <span class="pill">Herramientas de Productividad ✓</span>
+        <span class="pill">Contabilidad Básica ✓</span>
+        <span class="pill">Gestión Financiera (ahora)</span>
+        <span class="pill">Proyecto de Emprendimiento</span>
+      </div>
+    </div>
+
+    <div class="card chat">
+      <h2>Tu tutor · Unidad 3: Costos y punto de equilibrio</h2>
+      <div class="msgs" id="msgs"></div>
+      <div class="typing" id="typing"><span></span><span></span><span></span></div>
+      <div class="composer">
+        <input id="inp" placeholder="Escribe tu pregunta…" disabled>
+        <button class="btn b-amber" id="play">▶ Reproducir ejemplo</button>
+        <button class="btn b-ghost" id="hint" disabled>Dame una pista</button>
+        <button class="btn b-ghost" id="reset">Reiniciar</button>
+      </div>
+    </div>
+
+    <div class="grid" style="grid-template-columns:1fr;align-content:start">
+      <div class="card">
+        <h3>Próximos repasos</h3>
+        <div class="rev"><span>Margen de contribución</span><b>Hoy</b></div>
+        <div class="rev"><span>Costos fijos y variables</span><span>En 3 días</span></div>
+        <div class="rev"><span>BUSCARV y tablas dinámicas</span><span>En 7 días</span></div>
+        <div class="rev"><span>Estado de resultados</span><span>En 21 días</span></div>
+        <button class="btn b-navy" style="margin-top:10px;width:100%" onclick="go('pra')">Repasar ahora (3 min)</button>
+      </div>
+      <div class="card">
+        <h3>Caso de la semana</h3>
+        <div style="font-size:14px"><b>Panadería La Espiga</b> (empresa de la comuna)</div>
+        <div class="muted" style="margin-top:4px">“¿Cuántas marraquetas al día necesitamos vender para no perder plata con el horno nuevo?”</div>
+        <span class="pill" style="margin-top:8px">Entrega: viernes 23:59</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRÁCTICA -->
+<section class="view" id="v-pra">
+  <div class="grid">
+    <div class="card">
+      <h2>Repaso de hoy · pregunta 1 de 3</h2>
+      <div class="muted">Práctica de recuperación: responde sin mirar tus apuntes</div>
+      <div class="q">La panadería vende cada marraqueta a $150. El costo variable por unidad es $90 y los costos fijos mensuales son $540.000. ¿Cuántas unidades al mes necesita vender para llegar al punto de equilibrio?</div>
+      <button class="opt" data-ok="0">6.000 unidades</button>
+      <button class="opt" data-ok="1">9.000 unidades</button>
+      <button class="opt" data-ok="0">3.600 unidades</button>
+      <div class="fb" id="fb"></div>
+    </div>
+    <div class="card">
+      <h2>Por qué vuelves a ver esto hoy</h2>
+      <div class="muted">Repetición espaciada: cada repaso llega justo antes de que empieces a olvidar</div>
+      <svg viewBox="0 0 520 210" width="100%" style="margin-top:8px">
+        <line x1="40" y1="180" x2="510" y2="180" stroke="#D5DAE1"/>
+        <line x1="40" y1="20" x2="40" y2="180" stroke="#D5DAE1"/>
+        <text x="8" y="28" font-size="11" fill="#5B6676">100%</text>
+        <text x="200" y="202" font-size="11" fill="#5B6676">días desde la clase</text>
+        <path id="curve" d="M40,30 C70,120 90,140 110,150 L110,40 C150,105 170,118 200,124 L200,45 C260,85 290,96 330,100 L330,50 C400,70 450,76 505,80" fill="none" stroke="#E76F51" stroke-width="3" stroke-dasharray="900" stroke-dashoffset="900">
+          <animate attributeName="stroke-dashoffset" from="900" to="0" dur="2.5s" fill="freeze" begin="indefinite" id="anim"/>
+        </path>
+        <g font-size="11" fill="#14213D" font-weight="700">
+          <circle cx="110" cy="40" r="6" fill="#F2A900"/><text x="96" y="22">día 1</text>
+          <circle cx="200" cy="45" r="6" fill="#F2A900"/><text x="186" y="27">día 3</text>
+          <circle cx="330" cy="50" r="6" fill="#F2A900"/><text x="316" y="32">día 7</text>
+          <text x="460" y="66">día 21</text>
+        </g>
+      </svg>
+      <div class="muted">Ilustración, no datos reales.</div>
+    </div>
+    <div class="card" style="grid-column:1 / -1">
+      <h2>Lo que ya sabes, conectado entre asignaturas</h2>
+      <div class="muted">El tutor conoce el mapa de competencias de tu carrera: trae lo que aprendiste antes y lo usa donde lo necesitas</div>
+      <div class="chain">
+        <div class="node"><b>Herramientas de Productividad</b>1er semestre · Excel: fórmulas, BUSCARV, tablas dinámicas</div>
+        <div class="arr">→</div>
+        <div class="node"><b>Contabilidad Básica</b>2º semestre · costos fijos y variables</div>
+        <div class="arr">→</div>
+        <div class="node now"><b>Gestión Financiera</b>Ahora · punto de equilibrio en tu planilla de Excel</div>
+        <div class="arr">→</div>
+        <div class="node"><b>Proyecto de Emprendimiento</b>5º semestre · el modelo financiero de tu propio negocio</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DOCENTE -->
+<section class="view" id="v-doc">
+  <div class="kpis">
+    <div class="card kpi"><div class="n">42</div><div class="muted">estudiantes en la sección</div></div>
+    <div class="card kpi"><div class="n">36</div><div class="muted">activos esta semana</div></div>
+    <div class="card kpi"><div class="n" id="kAl">4 <span style="font-size:16px;color:#5B6676">de 5</span></div><div class="muted">alertas para usted esta semana (tope)</div></div>
+    <div class="card kpi"><div class="n" style="color:var(--coral)">58%</div><div class="muted">logro en “punto de equilibrio”</div></div>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <h2>Requieren su acción · acompañamiento por excepción</h2>
+      <div class="muted">Solo ve lo que necesita una persona. El resto lo acompaña el tutor IA.</div>
+      <div id="alerts"></div>
+    </div>
+    <div class="grid" style="grid-template-columns:1fr;align-content:start">
+      <div class="card">
+        <h3>Temas menos logrados · Unidad 3</h3>
+        <div class="topic"><span>Punto de equilibrio</span><div class="bar"><i style="width:58%"></i></div><b>58%</b></div>
+        <div class="topic"><span>Margen de contribución</span><div class="bar"><i style="width:71%"></i></div><b>71%</b></div>
+        <div class="topic"><span>Costos fijos vs. variables</span><div class="bar"><i style="width:84%"></i></div><b>84%</b></div>
+      </div>
+      <div class="card">
+        <h3>Dudas frecuentes esta semana</h3>
+        <div class="rev"><span>“¿El arriendo es costo fijo aunque cambie?”</span><span>14</span></div>
+        <div class="rev"><span>“¿Por qué el margen no es la ganancia?”</span><span>11</span></div>
+        <div class="rev"><span>“¿Cómo lo armo en Excel?”</span><span>9</span></div>
+        <div class="muted" style="margin-top:8px">Sugerencia: 10 minutos al inicio de la próxima clase sobre costos semifijos.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONFIG -->
+<section class="view" id="v-cfg">
+  <div class="grid">
+    <div class="card">
+      <h2>Material del curso</h2>
+      <div class="muted">El tutor responde solo desde estos documentos</div>
+      <div class="file">📄 Programa de la asignatura.pdf</div>
+      <div class="file">📄 Unidad 3 · Costos y punto de equilibrio.pptx</div>
+      <div class="file">📄 Rúbrica Evaluación 2.docx</div>
+      <div class="file">📄 Guía de ejercicios U3.pdf</div>
+      <button class="btn b-ghost" style="margin-top:10px">+ Agregar material</button>
+    </div>
+    <div class="card">
+      <h2>Reglas pedagógicas</h2>
+      <div class="tg">Preguntar antes de responder<span class="sw"></span></div>
+      <div class="tg">Dar la respuesta solo tras 2 intentos<span class="sw"></span></div>
+      <div class="tg">No resolver evaluaciones calificadas<span class="sw"></span></div>
+      <div class="tg">Conectar con asignaturas previas<span class="sw"></span></div>
+      <div class="tg">Repasos espaciados (1, 3, 7 y 21 días)<span class="sw"></span></div>
+      <div class="tg">Tope de alertas al docente: 5 por semana<span class="sw"></span></div>
+    </div>
+    <div class="card">
+      <h2>Casos de empresas de la sede</h2>
+      <div class="file"><b>Panadería La Espiga</b> · punto de equilibrio del horno nuevo</div>
+      <div class="file"><b>Ferretería Don Lucho</b> · margen por línea de producto</div>
+      <div class="file"><b>Café Andén</b> · precio del menú del día</div>
+      <div class="muted" style="margin-top:8px">Los casos los propone Vinculación con el Medio y los valida el docente.</div>
+    </div>
+  </div>
+</section>
+</main>
+<footer>Propuesta personal de Sergio Morán Valdés para conversar el diseño. No es un sistema oficial de Duoc UC.<br>Nombres, empresas y cifras son ficticios. No hay inteligencia artificial funcionando detrás.</footer>
+
+<div class="modal" id="modal"><div class="card">
+  <h2 id="mTitle">Mensaje al estudiante</h2>
+  <textarea id="mText"></textarea>
+  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px">
+    <button class="btn b-ghost" onclick="closeM()">Cancelar</button>
+    <button class="btn b-navy" onclick="sendM()">Enviar y registrar</button>
+  </div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+function go(v){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));if(v==='pra'){try{document.getElementById('anim').beginElement()}catch(e){}}}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+
+const script=[
+ ['yo','¿Cuál es mi margen si vendo cada marraqueta a $150 y me cuesta $90 hacerla?'],
+ ['ia','Buena pregunta. Antes de calcular: de esos $90, ¿qué parte cambia si haces una marraqueta más, y qué parte pagarías igual aunque no hornees nada?'],
+ ['yo','La harina y la levadura cambian. El arriendo lo pago igual.'],
+ ['ia','Exacto: harina y levadura son costos variables; el arriendo es fijo. Entonces, ¿cuánto te queda de cada marraqueta para cubrir el arriendo?'],
+ ['yo','$150 menos $90… $60.'],
+ ['ia','Eso es tu margen de contribución: $60 por unidad. No es ganancia todavía: primero tiene que pagar los costos fijos. ¿Cuántas necesitas vender para cubrir $540.000 de costos fijos al mes?'],
+ ['bridge','Puente con Herramientas de Productividad: en 1er semestre armaste fórmulas en Excel. ¿Lo hacemos en una planilla? Celda B1 = precio, B2 = costo variable, B3 = costos fijos… ¿qué fórmula va en B4?'],
+ ['yo','=B3/(B1-B2)'],
+ ['ia','¡Eso! 9.000 marraquetas al mes. Te agendé un repaso de este tema en 3 días.'],
+ ['case','Caso de la semana: la Panadería La Espiga quiere saber si le conviene el horno nuevo. Ya tienes la herramienta. ¿Partimos?']
+];
+const msgs=document.getElementById('msgs'),typing=document.getElementById('typing');
+let i=0,timer=null;
+function add(k,t){const d=document.createElement('div');const cls=k==='yo'?'yo':(k==='bridge'?'ia bridge':(k==='case'?'ia case':'ia'));d.className='m '+cls;const who=k==='yo'?'Camila':(k==='bridge'?'Tutor IA · puente entre asignaturas':(k==='case'?'Tutor IA · caso real':'Tutor IA'));d.innerHTML='<span class="who">'+who+'</span>'+t;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight}
+function step(){if(i>=script.length){document.getElementById('metaBar').style.width='60%';document.getElementById('metaTxt').textContent='60%';return}
+ const [k,t]=script[i++];
+ if(k==='yo'){add(k,t);timer=setTimeout(step,900)}
+ else{typing.style.display='inline-block';msgs.appendChild(typing);msgs.scrollTop=msgs.scrollHeight;timer=setTimeout(()=>{typing.style.display='none';add(k,t);timer=setTimeout(step,1400)},1300)}}
+document.getElementById('play').onclick=()=>{clearTimeout(timer);msgs.innerHTML='';i=0;step()};
+document.getElementById('reset').onclick=()=>{clearTimeout(timer);msgs.innerHTML='';i=0;add('ia','Hola, Camila. Esta semana tu meta es calcular el punto de equilibrio de un negocio real. ¿Por dónde quieres partir?');document.getElementById('metaBar').style.width='35%';document.getElementById('metaTxt').textContent='35%'};
+document.getElementById('reset').click();
+
+document.querySelectorAll('.opt').forEach(o=>o.onclick=()=>{
+ const fb=document.getElementById('fb');document.querySelectorAll('.opt').forEach(x=>x.classList.remove('ok','no'));
+ if(o.dataset.ok==='1'){o.classList.add('ok');fb.innerHTML='<b style="color:var(--teal)">Correcto.</b> $540.000 ÷ ($150 − $90) = 9.000. Próximo repaso de este tema: en 7 días.'}
+ else{o.classList.add('no');fb.innerHTML='<b style="color:var(--coral)">Todavía no.</b> Pista: ¿cuánto aporta cada unidad después de pagar su costo variable? Inténtalo otra vez.'}});
+
+const al=[
+ ['var(--coral)','Matías P.','Sin contacto en 9 días. No ha abierto la Unidad 3.','Mensaje personal breve',
+  'Hola Matías, te escribo porque no te he visto en la Unidad 3. ¿Cómo vas? Si algo te está complicando, conversemos 10 minutos después de clase el jueves.'],
+ ['var(--coral)','Josefa M.','En la conversación dijo que está pensando en congelar la carrera.','Derivar a Apoyo Estudiantil hoy',
+  'Hola Josefa, me gustaría saber cómo estás. Te quiero poner en contacto con Apoyo Estudiantil de la sede, que te puede orientar. ¿Te parece si te llaman esta semana?'],
+ ['var(--amber)','Diego A.','Mismo error 3 veces: confunde margen con utilidad.','Sesión de 10 minutos',
+  'Hola Diego, veo que el margen de contribución se está resistiendo. ¿Te parece si lo vemos 10 minutos antes de la próxima clase?'],
+ ['var(--amber)','Fernanda C.','Actividad bajó a la mitad de su promedio.','Mensaje de chequeo',
+  'Hola Fernanda, noté que esta semana has trabajado menos con el tutor. ¿Todo bien? Cuéntame si hay algo en que te pueda ayudar.']
+];
+const box=document.getElementById('alerts');let cur=null,left=4;
+al.forEach((a,k)=>{const d=document.createElement('div');d.className='alert';d.id='al'+k;
+ d.innerHTML='<span class="dot" style="background:'+a[0]+'"></span><div><b>'+a[1]+'</b><div style="font-size:14px">'+a[2]+'</div><div class="muted">Acción sugerida: '+a[3]+'</div></div><div class="acts"><button class="btn b-navy" onclick="openM('+k+')">Enviar mensaje</button><button class="btn b-teal" onclick="done('+k+',\'Reunión agendada\')">Agendar 10 min</button><button class="btn b-coral" onclick="done('+k+',\'Derivado a Apoyo Estudiantil\')">Derivar</button><button class="btn b-ghost" onclick="done('+k+',\'Descartada\')">Descartar</button></div>';box.appendChild(d)});
+function openM(k){cur=k;document.getElementById('mTitle').textContent='Mensaje a '+al[k][1];document.getElementById('mText').value=al[k][4];document.getElementById('modal').classList.add('on')}
+function closeM(){document.getElementById('modal').classList.remove('on')}
+function sendM(){closeM();done(cur,'Mensaje enviado y registrado')}
+function done(k,t){const d=document.getElementById('al'+k);if(d.classList.contains('done'))return;d.classList.add('done');d.querySelector('.acts').innerHTML='<span class="pill">✓ '+t+'</span>';left--;document.getElementById('kAl').innerHTML=left+' <span style="font-size:16px;color:#5B6676">de 5</span>';toast(t)}
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1800)}
+</script>
+</body>
+</html>
