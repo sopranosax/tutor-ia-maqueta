@@ -44,6 +44,24 @@
   .typing span{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:var(--grey);animation:b 1s infinite}
   .typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
   @keyframes b{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+  .xpcard .lvl{display:flex;justify-content:space-between;align-items:baseline}
+  .xpcard .lvl b{font-size:22px;color:var(--navy)}
+  .xpbar i{background:var(--teal)!important}
+  .badges{display:flex;gap:8px;margin-top:10px}
+  .bdg{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--bg);color:var(--grey);border:2px dashed var(--line);transition:all .5s}
+  .bdg.on{background:var(--amber);color:var(--navy);border:2px solid var(--navy);transform:scale(1.08)}
+  .float{position:fixed;font-weight:700;color:var(--teal);font-size:20px;pointer-events:none;z-index:60;animation:up 1.4s ease-out forwards}
+  @keyframes up{from{opacity:0;transform:translateY(0)}20%{opacity:1}to{opacity:0;transform:translateY(-60px)}}
+  .conf{position:fixed;top:-12px;width:8px;height:12px;z-index:55;pointer-events:none;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(108vh) rotate(720deg)}}
+  .shake{animation:shake .4s}
+  @keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}}
+  .medal{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) scale(.6);opacity:0;z-index:70;background:#fff;border-radius:16px;padding:22px 28px;text-align:center;box-shadow:0 12px 40px rgba(20,33,61,.3);transition:all .4s;pointer-events:none}
+  .medal.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  .medal .disc{width:84px;height:84px;margin:0 auto 10px;border-radius:50%;background:var(--amber);border:5px solid var(--navy);display:grid;place-items:center;font-size:30px;font-weight:700;color:var(--navy)}
+  .ctrl{display:flex;gap:6px;align-items:center;font-size:13px;color:#5B6676}
+  .ctrl select{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:6px;padding:4px}
+  @media (prefers-reduced-motion: reduce){.float,.conf,.shake{animation:none}.conf{display:none}}
   @keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
   .composer{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
   .composer input{flex:1;min-width:200px;border:1px solid var(--line);border-radius:8px;padding:9px;font:inherit}
@@ -104,6 +122,7 @@
   <div class="logo">IA</div>
   <h1>Tutor IA híbrido · Duoc UC</h1>
   <span class="tag">Maqueta · datos ficticios · sin motor de IA</span>
+  <button class="btn b-ghost" id="snd" style="font-size:13px;padding:6px 10px">Sonido: activado</button>
 </header>
 <nav>
   <button class="on" data-v="est">Estudiante</button>
@@ -126,7 +145,13 @@
         <h3>Meta de la semana</h3>
         <div style="font-size:14px;margin-bottom:8px">Calcular el punto de equilibrio de un negocio real</div>
         <div class="bar"><i id="metaBar" style="width:35%"></i></div>
-        <div class="muted" style="margin-top:6px"><span id="metaTxt">35%</span> · racha de 4 días</div>
+        <div class="muted" style="margin-top:6px"><span id="metaTxt">35%</span> · racha de <b id="streak">4</b> días</div>
+      </div>
+      <div class="card xpcard">
+        <div class="lvl"><h3 style="margin:0">Tu progreso</h3><span class="muted">Nivel 3</span></div>
+        <div class="lvl" style="margin:6px 0"><b id="xp">320 XP</b><span class="muted">siguiente nivel: 500</span></div>
+        <div class="bar xpbar"><i id="xpBar" style="width:64%"></i></div>
+        <div class="badges"><span class="bdg on" title="Costos fijos y variables">CF</span><span class="bdg on" title="Margen de contribución">MC</span><span class="bdg" id="bdgPE" title="Punto de equilibrio">PE</span><span class="bdg" title="Estado de resultados">ER</span></div>
       </div>
       <div class="card">
         <h3>Asignaturas conectadas</h3>
@@ -146,6 +171,7 @@
         <button class="btn b-amber" id="play">▶ Reproducir ejemplo</button>
         <button class="btn b-ghost" id="hint" disabled>Dame una pista</button>
         <button class="btn b-ghost" id="reset">Reiniciar</button>
+        <label class="ctrl">Velocidad <select id="spd"><option value="0.6">Rápida</option><option value="1" selected>Normal</option><option value="1.6">Pausada</option></select></label>
       </div>
     </div>
 
@@ -290,38 +316,51 @@
   </div>
 </div></div>
 <div class="toast" id="toast"></div>
+<div class="medal" id="medal"><div class="disc">PE</div><div style="font-weight:700;color:var(--navy);font-size:17px">¡Insignia desbloqueada!</div><div class="muted" style="margin-top:4px">Punto de equilibrio · +50 XP</div></div>
 
 <script>
 function go(v){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));if(v==='pra'){try{document.getElementById('anim').beginElement()}catch(e){}}}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
 
+let AC=null,soundOn=true;
+function tone(f,d,type,vol,when){if(!soundOn)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t=AC.currentTime+(when||0);const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||0.06,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+0.05)}catch(e){}}
+const sfx={pop:()=>tone(660,0.12,'sine',0.05),send:()=>tone(440,0.09,'triangle',0.04),xp:()=>{tone(880,0.1,'triangle',0.06);tone(1175,0.16,'triangle',0.06,0.09)},
+ win:()=>[523,659,784,1047].forEach((f,k)=>tone(f,0.28,'triangle',0.07,k*0.11)),wrong:()=>{tone(230,0.18,'sawtooth',0.03);tone(190,0.24,'sawtooth',0.03,0.13)},tick:()=>{tone(1320,0.07,'square',0.025);tone(1760,0.09,'square',0.025,0.07)}};
+document.getElementById('snd').onclick=e=>{soundOn=!soundOn;e.target.textContent='Sonido: '+(soundOn?'activado':'apagado');if(soundOn)sfx.tick()};
+let xp=320;
+function addXP(n,el){xp+=n;const x=document.getElementById('xp');x.textContent=xp+' XP';document.getElementById('xpBar').style.width=Math.min(100,xp/5)+'%';sfx.xp();
+ const r=(el||x).getBoundingClientRect();const f=document.createElement('div');f.className='float';f.textContent='+'+n+' XP';f.style.left=(r.left+r.width/2-30)+'px';f.style.top=(r.top-10)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),1500)}
+function confetti(n){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const cols=['#F2A900','#2A9D8F','#E76F51','#3D5A80','#14213D'];for(let k=0;k<n;k++){const c=document.createElement('div');c.className='conf';c.style.left=Math.random()*100+'vw';c.style.background=cols[k%5];c.style.animationDuration=(1.6+Math.random()*1.6)+'s';c.style.animationDelay=(Math.random()*0.4)+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),3800)}}
+function medal(){const m=document.getElementById('medal');m.classList.add('on');document.getElementById('bdgPE').classList.add('on');sfx.win();confetti(70);setTimeout(()=>addXP(50),900);setTimeout(()=>m.classList.remove('on'),3200)}
 const script=[
  ['yo','¿Cuál es mi margen si vendo cada marraqueta a $150 y me cuesta $90 hacerla?'],
  ['ia','Buena pregunta. Antes de calcular: de esos $90, ¿qué parte cambia si haces una marraqueta más, y qué parte pagarías igual aunque no hornees nada?'],
  ['yo','La harina y la levadura cambian. El arriendo lo pago igual.'],
- ['ia','Exacto: harina y levadura son costos variables; el arriendo es fijo. Entonces, ¿cuánto te queda de cada marraqueta para cubrir el arriendo?'],
+ ['ia','Exacto: harina y levadura son costos variables; el arriendo es fijo. Entonces, ¿cuánto te queda de cada marraqueta para cubrir el arriendo?',10],
  ['yo','$150 menos $90… $60.'],
- ['ia','Eso es tu margen de contribución: $60 por unidad. No es ganancia todavía: primero tiene que pagar los costos fijos. ¿Cuántas necesitas vender para cubrir $540.000 de costos fijos al mes?'],
+ ['ia','Eso es tu margen de contribución: $60 por unidad. No es ganancia todavía: primero tiene que pagar los costos fijos. ¿Cuántas necesitas vender para cubrir $540.000 de costos fijos al mes?',10],
  ['bridge','Puente con Herramientas de Productividad: en 1er semestre armaste fórmulas en Excel. ¿Lo hacemos en una planilla? Celda B1 = precio, B2 = costo variable, B3 = costos fijos… ¿qué fórmula va en B4?'],
  ['yo','=B3/(B1-B2)'],
- ['ia','¡Eso! 9.000 marraquetas al mes. Te agendé un repaso de este tema en 3 días.'],
+ ['ia','¡Eso! 9.000 marraquetas al mes. Te agendé un repaso de este tema en 3 días.',25],
  ['case','Caso de la semana: la Panadería La Espiga quiere saber si le conviene el horno nuevo. Ya tienes la herramienta. ¿Partimos?']
 ];
 const msgs=document.getElementById('msgs'),typing=document.getElementById('typing');
 let i=0,timer=null;
 function add(k,t){const d=document.createElement('div');const cls=k==='yo'?'yo':(k==='bridge'?'ia bridge':(k==='case'?'ia case':'ia'));d.className='m '+cls;const who=k==='yo'?'Camila':(k==='bridge'?'Tutor IA · puente entre asignaturas':(k==='case'?'Tutor IA · caso real':'Tutor IA'));d.innerHTML='<span class="who">'+who+'</span>'+t;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight}
-function step(){if(i>=script.length){document.getElementById('metaBar').style.width='60%';document.getElementById('metaTxt').textContent='60%';return}
- const [k,t]=script[i++];
- if(k==='yo'){add(k,t);timer=setTimeout(step,900)}
- else{typing.style.display='inline-block';msgs.appendChild(typing);msgs.scrollTop=msgs.scrollHeight;timer=setTimeout(()=>{typing.style.display='none';add(k,t);timer=setTimeout(step,1400)},1300)}}
-document.getElementById('play').onclick=()=>{clearTimeout(timer);msgs.innerHTML='';i=0;step()};
+const spd=()=>parseFloat(document.getElementById('spd').value)||1;
+const readMs=t=>(1100+t.length*11)*spd();
+function step(){if(i>=script.length){document.getElementById('metaBar').style.width='60%';document.getElementById('metaTxt').textContent='60%';document.getElementById('streak').textContent='5';medal();return}
+ const [k,t,pts]=script[i++];
+ if(k==='yo'){add(k,t);sfx.send();timer=setTimeout(step,readMs(t))}
+ else{typing.style.display='inline-block';msgs.appendChild(typing);msgs.scrollTop=msgs.scrollHeight;timer=setTimeout(()=>{typing.style.display='none';add(k,t);sfx.pop();if(pts)setTimeout(()=>addXP(pts,msgs.lastChild),350);timer=setTimeout(step,readMs(t))},1500*spd())}}
+document.getElementById('play').onclick=()=>{clearTimeout(timer);msgs.innerHTML='';i=0;xp=320;document.getElementById('xp').textContent='320 XP';document.getElementById('xpBar').style.width='64%';document.getElementById('bdgPE').classList.remove('on');document.getElementById('streak').textContent='4';step()};
 document.getElementById('reset').onclick=()=>{clearTimeout(timer);msgs.innerHTML='';i=0;add('ia','Hola, Camila. Esta semana tu meta es calcular el punto de equilibrio de un negocio real. ¿Por dónde quieres partir?');document.getElementById('metaBar').style.width='35%';document.getElementById('metaTxt').textContent='35%'};
 document.getElementById('reset').click();
 
 document.querySelectorAll('.opt').forEach(o=>o.onclick=()=>{
  const fb=document.getElementById('fb');document.querySelectorAll('.opt').forEach(x=>x.classList.remove('ok','no'));
- if(o.dataset.ok==='1'){o.classList.add('ok');fb.innerHTML='<b style="color:var(--teal)">Correcto.</b> $540.000 ÷ ($150 − $90) = 9.000. Próximo repaso de este tema: en 7 días.'}
- else{o.classList.add('no');fb.innerHTML='<b style="color:var(--coral)">Todavía no.</b> Pista: ¿cuánto aporta cada unidad después de pagar su costo variable? Inténtalo otra vez.'}});
+ if(o.dataset.ok==='1'){o.classList.add('ok');sfx.win();confetti(40);addXP(15,o);fb.innerHTML='<b style="color:var(--teal)">Correcto.</b> $540.000 ÷ ($150 − $90) = 9.000. Próximo repaso de este tema: en 7 días.'}
+ else{o.classList.add('no');sfx.wrong();o.classList.remove('shake');void o.offsetWidth;o.classList.add('shake');fb.innerHTML='<b style="color:var(--coral)">Todavía no.</b> Pista: ¿cuánto aporta cada unidad después de pagar su costo variable? Inténtalo otra vez.'}});
 
 const al=[
  ['var(--coral)','Matías P.','Sin contacto en 9 días. No ha abierto la Unidad 3.','Mensaje personal breve',
@@ -339,7 +378,7 @@ al.forEach((a,k)=>{const d=document.createElement('div');d.className='alert';d.i
 function openM(k){cur=k;document.getElementById('mTitle').textContent='Mensaje a '+al[k][1];document.getElementById('mText').value=al[k][4];document.getElementById('modal').classList.add('on')}
 function closeM(){document.getElementById('modal').classList.remove('on')}
 function sendM(){closeM();done(cur,'Mensaje enviado y registrado')}
-function done(k,t){const d=document.getElementById('al'+k);if(d.classList.contains('done'))return;d.classList.add('done');d.querySelector('.acts').innerHTML='<span class="pill">✓ '+t+'</span>';left--;document.getElementById('kAl').innerHTML=left+' <span style="font-size:16px;color:#5B6676">de 5</span>';toast(t)}
+function done(k,t){const d=document.getElementById('al'+k);if(d.classList.contains('done'))return;d.classList.add('done');d.querySelector('.acts').innerHTML='<span class="pill">✓ '+t+'</span>';sfx.tick();left--;document.getElementById('kAl').innerHTML=left+' <span style="font-size:16px;color:#5B6676">de 5</span>';toast(t)}
 function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1800)}
 </script>
 </body>
