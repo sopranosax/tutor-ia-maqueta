@@ -20,7 +20,6 @@
   header h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
   #snd{flex:none}
   .av{flex:none;width:34px;height:34px;border-radius:50%;cursor:pointer;border:0;padding:0;background:var(--amber)}
-  .chathead{display:flex;align-items:center;gap:10px;margin-bottom:10px}.chathead h2{margin:0}
   #cfgT .card{width:min(720px,94vw);max-height:90vh;overflow:auto}
   .avs{display:flex;gap:12px;flex-wrap:wrap}
   .avopt{width:64px;height:64px;border-radius:50%;border:3px solid transparent;padding:0;cursor:pointer;background:var(--bg)}
@@ -55,8 +54,8 @@
   .b-coral{background:var(--coral);color:#fff}
   .b-teal{background:var(--teal);color:#fff}
   /* Estudiante */
-  #v-est .grid{grid-template-columns:250px 1fr 300px}
-  .chat{height:520px;display:flex;flex-direction:column}
+  #v-est .grid{grid-template-columns:240px minmax(0,1fr) 270px}
+  .chat{height:640px;display:flex;flex-direction:column;padding:0;overflow:hidden}
   .msgs{flex:1;overflow-y:auto;padding:6px 4px;display:flex;flex-direction:column;gap:10px}
   .m{max-width:78%;padding:10px 13px;border-radius:12px;font-size:14.5px;line-height:1.35;animation:pop .35s ease}
   .m.ia{background:var(--bg);align-self:flex-start;border-top-left-radius:3px}
@@ -91,13 +90,26 @@
   .m.sys{align-self:center;max-width:92%;background:#FBE9E4;color:#8A3B26;font-size:13px;border-radius:8px;text-align:center}
   .m.re{background:#FFF0EA;border:1px solid var(--coral)}
   .m.confused{background:#7E5A8A}
-  .sess{margin-left:auto;flex:none;background:var(--teal);color:#fff;font-weight:700;transition:transform .3s}
+  .sess{flex:none;text-align:right;transition:transform .3s;transform-origin:right center}
+  .sess .n{font-size:22px;font-weight:700;color:var(--teal);line-height:1.05}
+  .sess .l{font-size:11.5px;color:#5B6676}
+  .chathead{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--bg);margin:0}
+  .chathead .av{width:44px;height:44px}
+  .chathead .ttl{flex:1;min-width:0}
+  .chathead .ttl b{display:block;font-size:17px;color:var(--navy);line-height:1.2}
+  .chathead .ttl span{display:block;font-size:13px;color:#5B6676;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .chat .msgs{padding:14px 18px;background:#FAFBFC}
+  .chat .typing{margin:0 18px 8px}
+  .composer{border-top:1px solid var(--bg);padding:12px 18px;margin:0;display:flex;flex-direction:column;gap:8px}
+  .composer .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .composer .row2 .btn{font-size:13px;padding:6px 10px}
+  .composer .row2 .ctrl{margin-left:auto}
   .sess.bump{transform:scale(1.25)}
   #pause[disabled]{opacity:.45;cursor:default}
   .paused-note{display:none;align-self:center;background:var(--navy);color:#fff;font-size:12.5px;padding:4px 10px;border-radius:10px}
   @keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
   .composer{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-  .composer input{flex:1;min-width:200px;border:1px solid var(--line);border-radius:8px;padding:9px;font:inherit}
+  .composer input{flex:1;min-width:160px;border:1px solid var(--line);border-radius:8px;padding:9px;font:inherit}
   .bar{height:8px;background:var(--bg);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--amber);transition:width 1s}
   .rev{display:flex;justify-content:space-between;font-size:13.5px;padding:6px 0;border-bottom:1px solid var(--bg)}
   .rev b{color:var(--coral)}
@@ -143,7 +155,8 @@
     nav{overflow-x:auto}nav button{flex:none}
     header .tag{display:none}
     main{padding:14px}
-    .chat{height:460px;order:-1}
+    .chat{height:560px;order:-1}
+    .composer .row2 .ctrl{margin-left:0}
     .alert{grid-template-columns:10px minmax(0,1fr)}.alert .acts{grid-column:2;justify-content:flex-start;max-width:none}
     .modal .card{width:92vw}
     .m{max-width:90%}
@@ -197,16 +210,12 @@
     </div>
 
     <div class="card chat">
-      <div class="chathead"><button class="av" id="avatarChat" title="Configura tu tutor" aria-label="Configura tu tutor"></button><h2><span id="tnameH">Tutor IA</span> · Unidad 3: Costos y punto de equilibrio</h2><span class="pill sess" id="sess">Esta sesión: +0 XP</span></div>
+      <div class="chathead"><button class="av" id="avatarChat" title="Configura tu tutor" aria-label="Configura tu tutor"></button><div class="ttl"><b id="tnameH">Tutor IA</b><span>Unidad 3 · Costos y punto de equilibrio</span></div><div class="sess" id="sess"><div class="n" id="sessN">+0 XP</div><div class="l">esta sesión</div></div></div>
       <div class="msgs" id="msgs"></div>
       <div class="typing" id="typing"><span></span><span></span><span></span></div>
       <div class="composer">
-        <input id="inp" placeholder="Escribe tu pregunta…" disabled>
-        <button class="btn b-amber" id="play">▶ Reproducir ejemplo</button>
-        <button class="btn b-navy" id="pause" disabled>⏸ Pausa</button>
-        <button class="btn b-ghost" id="hint" disabled>Dame una pista</button>
-        <button class="btn b-ghost" id="reset">Reiniciar</button>
-        <label class="ctrl">Velocidad <select id="spd"><option value="0.6">Rápida</option><option value="1" selected>Normal</option><option value="1.6">Pausada</option></select></label>
+        <div class="row"><input id="inp" placeholder="Escribe tu pregunta…" disabled><button class="btn b-amber" id="play">▶ Reproducir ejemplo</button><button class="btn b-navy" id="pause" disabled>⏸ Pausa</button></div>
+        <div class="row row2"><button class="btn b-ghost" id="hint" disabled>Dame una pista</button><button class="btn b-ghost" id="reset">Reiniciar</button><label class="ctrl">Velocidad <select id="spd"><option value="0.6">Rápida</option><option value="1" selected>Normal</option><option value="1.6">Pausada</option></select></label></div>
       </div>
     </div>
 
@@ -385,7 +394,7 @@ let xp=320;
 function addXP(n,el){xp+=n;const x=document.getElementById('xp');x.textContent=xp+' XP';document.getElementById('xpBar').style.width=Math.min(100,xp/5)+'%';sfx.xp();
  const r=(el||x).getBoundingClientRect();const f=document.createElement('div');f.className='float';f.textContent='+'+n+' XP';f.style.left=(r.left+r.width/2-30)+'px';f.style.top=(r.top-10)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),1500)}
 function confetti(n){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const cols=['#F2A900','#2A9D8F','#E76F51','#3D5A80','#14213D'];for(let k=0;k<n;k++){const c=document.createElement('div');c.className='conf';c.style.left=Math.random()*100+'vw';c.style.background=cols[k%5];c.style.animationDuration=(1.6+Math.random()*1.6)+'s';c.style.animationDelay=(Math.random()*0.4)+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),3800)}}
-function medal(){const m=document.getElementById('medal');m.classList.add('on');document.getElementById('bdgPE').classList.add('on');sfx.win();confetti(70);setTimeout(()=>{sess+=50;document.getElementById('sess').textContent='Esta sesión: +'+sess+' XP';addXP(50)},900);setTimeout(()=>m.classList.remove('on'),3200)}
+function medal(){const m=document.getElementById('medal');m.classList.add('on');document.getElementById('bdgPE').classList.add('on');sfx.win();confetti(70);setTimeout(()=>{sess+=50;document.getElementById('sessN').textContent='+'+sess+' XP';addXP(50)},900);setTimeout(()=>m.classList.remove('on'),3200)}
 const AV=[
  '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#F2A900"/><rect x="16" y="20" width="32" height="26" rx="8" fill="#14213D"/><circle cx="25" cy="32" r="4" fill="#F2A900"/><circle cx="39" cy="32" r="4" fill="#F2A900"/><rect x="26" y="39" width="12" height="3" rx="1.5" fill="#F2A900"/><rect x="30" y="12" width="4" height="8" fill="#14213D"/><circle cx="32" cy="11" r="3" fill="#E76F51"/></svg>',
  '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#2A9D8F"/><path d="M14 20 L22 28 L42 28 L50 20 L48 44 Q32 56 16 44Z" fill="#8C5A3C"/><circle cx="25" cy="34" r="7" fill="#fff"/><circle cx="39" cy="34" r="7" fill="#fff"/><circle cx="25" cy="34" r="3.5" fill="#14213D"/><circle cx="39" cy="34" r="3.5" fill="#14213D"/><path d="M29 41 L32 46 L35 41Z" fill="#F2A900"/></svg>',
@@ -449,7 +458,7 @@ function later(fn,ms){clearTimeout(timer);pend={fn,ms,start:Date.now()};timer=se
 const spd=()=>parseFloat(document.getElementById('spd').value)||1;
 const readMs=t=>(1100+t.length*11)*spd();
 function earn(pts,why){if(!lastYo)return;const c=document.createElement('div');c.className='earn';c.textContent='+'+pts+' XP · '+why;lastYo.appendChild(c);
- sess+=pts;const se=document.getElementById('sess');se.textContent='Esta sesión: +'+sess+' XP';se.classList.remove('bump');void se.offsetWidth;se.classList.add('bump');setTimeout(()=>se.classList.remove('bump'),300);addXP(pts,lastYo);msgs.scrollTop=msgs.scrollHeight}
+ sess+=pts;const se=document.getElementById('sess');document.getElementById('sessN').textContent='+'+sess+' XP';se.classList.remove('bump');void se.offsetWidth;se.classList.add('bump');setTimeout(()=>se.classList.remove('bump'),300);addXP(pts,lastYo);msgs.scrollTop=msgs.scrollHeight}
 function finish(){running=false;setPauseBtn();document.getElementById('metaBar').style.width='60%';document.getElementById('metaTxt').textContent='60%';document.getElementById('streak').textContent='5';medal()}
 function step(){if(i>=script.length){finish();return}
  const [k,t,pts,why]=script[i++];
@@ -462,8 +471,8 @@ document.getElementById('pause').onclick=()=>{if(!running)return;
  if(!paused){paused=true;if(pend){clearTimeout(timer);pend.ms=Math.max(300,pend.ms-(Date.now()-pend.start))}toast('Chat en pausa')}
  else{paused=false;if(pend){const f=pend.fn;later(f,pend.ms)}}
  setPauseBtn()};
-document.getElementById('play').onclick=()=>{clearTimeout(timer);pend=null;paused=false;running=true;msgs.innerHTML='';i=0;sess=0;lastYo=null;document.getElementById('sess').textContent='Esta sesión: +0 XP';xp=320;document.getElementById('xp').textContent='320 XP';document.getElementById('xpBar').style.width='64%';document.getElementById('bdgPE').classList.remove('on');document.getElementById('streak').textContent='4';setPauseBtn();step()};
-document.getElementById('reset').onclick=()=>{clearTimeout(timer);pend=null;paused=false;running=false;setPauseBtn();msgs.innerHTML='';i=0;sess=0;document.getElementById('sess').textContent='Esta sesión: +0 XP';add('ia',greet(T));document.getElementById('metaBar').style.width='35%';document.getElementById('metaTxt').textContent='35%'};
+document.getElementById('play').onclick=()=>{clearTimeout(timer);pend=null;paused=false;running=true;msgs.innerHTML='';i=0;sess=0;lastYo=null;document.getElementById('sessN').textContent='+0 XP';xp=320;document.getElementById('xp').textContent='320 XP';document.getElementById('xpBar').style.width='64%';document.getElementById('bdgPE').classList.remove('on');document.getElementById('streak').textContent='4';setPauseBtn();step()};
+document.getElementById('reset').onclick=()=>{clearTimeout(timer);pend=null;paused=false;running=false;setPauseBtn();msgs.innerHTML='';i=0;sess=0;document.getElementById('sessN').textContent='+0 XP';add('ia',greet(T));document.getElementById('metaBar').style.width='35%';document.getElementById('metaTxt').textContent='35%'};
 document.getElementById('reset').click();
 
 document.querySelectorAll('.opt').forEach(o=>o.onclick=()=>{
