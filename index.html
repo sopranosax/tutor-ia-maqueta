@@ -10,7 +10,31 @@
   *{box-sizing:border-box}
   body{margin:0;font-family:Calibri,"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--bg)}
   header{background:var(--navy);color:#fff;display:flex;align-items:center;gap:18px;padding:12px 24px}
-  header .logo{width:34px;height:34px;border-radius:50%;background:var(--amber);color:var(--navy);display:grid;place-items:center;font-weight:700}
+  header .logo{flex:none;width:44px;height:44px;border-radius:50%;background:var(--amber);border:0;padding:0;display:grid;place-items:center;cursor:pointer;position:relative}
+  header .logo svg,.av svg{width:100%;height:100%;display:block;border-radius:50%}
+  header .logo.hintme::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:3px solid var(--amber);animation:ring 1.6s ease-out infinite}
+  @keyframes ring{from{opacity:.9;transform:scale(.9)}to{opacity:0;transform:scale(1.35)}}
+  .tip{position:absolute;top:56px;left:20px;background:var(--amber);color:var(--navy);font-size:13px;font-weight:700;padding:6px 10px;border-radius:8px;z-index:20;white-space:nowrap}
+  .tip::before{content:"";position:absolute;top:-6px;left:14px;border:6px solid transparent;border-top:0;border-bottom-color:var(--amber)}
+  header{position:relative}
+  header h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  #snd{flex:none}
+  .av{flex:none;width:34px;height:34px;border-radius:50%;cursor:pointer;border:0;padding:0;background:var(--amber)}
+  .chathead{display:flex;align-items:center;gap:10px;margin-bottom:10px}.chathead h2{margin:0}
+  #cfgT .card{width:min(720px,94vw);max-height:90vh;overflow:auto}
+  .avs{display:flex;gap:12px;flex-wrap:wrap}
+  .avopt{width:64px;height:64px;border-radius:50%;border:3px solid transparent;padding:0;cursor:pointer;background:var(--bg)}
+  .avopt.sel{border-color:var(--navy);box-shadow:0 0 0 3px var(--amber)}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:18px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer}
+  .chip.sel{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .cfgsec{margin:14px 0}.cfgsec h3{margin-bottom:8px}
+  .lock{font-size:13.5px;padding:5px 0;color:#5B6676}.lock b{color:var(--navy)}
+  .preview{display:flex;gap:10px;align-items:flex-start;background:var(--bg);border-radius:12px;padding:12px;margin-top:6px}
+  .preview .av{width:44px;height:44px;cursor:default}
+  #tname{border:1px solid var(--line);border-radius:8px;padding:9px;font:inherit;font-size:16px;width:100%;max-width:320px}
+  .flash{animation:flash 1s}
+  @keyframes flash{0%{box-shadow:0 0 0 0 rgba(242,169,0,.9)}100%{box-shadow:0 0 0 14px rgba(242,169,0,0)}}
   header h1{font-size:18px;margin:0;font-weight:700}
   header .tag{margin-left:auto;font-size:12px;background:rgba(255,255,255,.12);padding:5px 10px;border-radius:20px}
   nav{display:flex;gap:4px;padding:0 24px;background:var(--navy)}
@@ -119,7 +143,8 @@
 </head>
 <body>
 <header>
-  <div class="logo">IA</div>
+  <button class="logo hintme" id="avatarBtn" title="Configura tu tutor" aria-label="Configura tu tutor"></button>
+  <span class="tip" id="tip">Toca el círculo para personalizar tu tutor</span>
   <h1>Tutor IA híbrido · Duoc UC</h1>
   <span class="tag">Maqueta · datos ficticios · sin motor de IA</span>
   <button class="btn b-ghost" id="snd" style="font-size:13px;padding:6px 10px">Sonido: activado</button>
@@ -163,7 +188,7 @@
     </div>
 
     <div class="card chat">
-      <h2>Tu tutor · Unidad 3: Costos y punto de equilibrio</h2>
+      <div class="chathead"><button class="av" id="avatarChat" title="Configura tu tutor" aria-label="Configura tu tutor"></button><h2><span id="tnameH">Tutor IA</span> · Unidad 3: Costos y punto de equilibrio</h2></div>
       <div class="msgs" id="msgs"></div>
       <div class="typing" id="typing"><span></span><span></span><span></span></div>
       <div class="composer">
@@ -315,6 +340,25 @@
     <button class="btn b-navy" onclick="sendM()">Enviar y registrar</button>
   </div>
 </div></div>
+<div class="modal" id="cfgT"><div class="card">
+  <h2>Personaliza tu tutor</h2>
+  <div class="muted">Tú eliges cómo se ve y cómo te habla. Las reglas pedagógicas las define tu docente.</div>
+  <div class="cfgsec"><h3>1. Su apariencia</h3><div class="avs" id="avs"></div></div>
+  <div class="cfgsec"><h3>2. Su nombre</h3><input id="tname" value="Tutor IA" maxlength="16"></div>
+  <div class="cfgsec"><h3>3. Cómo te habla</h3><div class="chips" id="tones"></div></div>
+  <div class="cfgsec"><h3>4. Ejemplos con lo que te gusta</h3><div class="chips" id="ints"></div></div>
+  <div class="cfgsec"><h3>5. Cuándo te recuerda tus repasos</h3><div class="chips" id="whens"></div></div>
+  <div class="cfgsec"><h3>Así te saludaría</h3><div class="preview"><span class="av" id="pvAv"></span><div id="pvTxt" style="font-size:14.5px"></div></div></div>
+  <div class="cfgsec"><h3>Lo define tu docente (no se puede cambiar)</h3>
+    <div class="lock"><b>Fijo:</b> pregunta antes de responder y da la respuesta solo tras dos intentos</div>
+    <div class="lock"><b>Fijo:</b> no resuelve evaluaciones calificadas</div>
+    <div class="lock"><b>Fijo:</b> responde solo con el material del curso</div></div>
+  <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:8px">
+    <button class="btn b-amber" id="simCfg">▶ Simular configuración</button>
+    <button class="btn b-ghost" id="cancelCfg">Cancelar</button>
+    <button class="btn b-navy" id="saveCfg">Guardar</button>
+  </div>
+</div></div>
 <div class="toast" id="toast"></div>
 <div class="medal" id="medal"><div class="disc">PE</div><div style="font-weight:700;color:var(--navy);font-size:17px">¡Insignia desbloqueada!</div><div class="muted" style="margin-top:4px">Punto de equilibrio · +50 XP</div></div>
 
@@ -332,6 +376,42 @@ function addXP(n,el){xp+=n;const x=document.getElementById('xp');x.textContent=x
  const r=(el||x).getBoundingClientRect();const f=document.createElement('div');f.className='float';f.textContent='+'+n+' XP';f.style.left=(r.left+r.width/2-30)+'px';f.style.top=(r.top-10)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),1500)}
 function confetti(n){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const cols=['#F2A900','#2A9D8F','#E76F51','#3D5A80','#14213D'];for(let k=0;k<n;k++){const c=document.createElement('div');c.className='conf';c.style.left=Math.random()*100+'vw';c.style.background=cols[k%5];c.style.animationDuration=(1.6+Math.random()*1.6)+'s';c.style.animationDelay=(Math.random()*0.4)+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),3800)}}
 function medal(){const m=document.getElementById('medal');m.classList.add('on');document.getElementById('bdgPE').classList.add('on');sfx.win();confetti(70);setTimeout(()=>addXP(50),900);setTimeout(()=>m.classList.remove('on'),3200)}
+const AV=[
+ '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#F2A900"/><rect x="16" y="20" width="32" height="26" rx="8" fill="#14213D"/><circle cx="25" cy="32" r="4" fill="#F2A900"/><circle cx="39" cy="32" r="4" fill="#F2A900"/><rect x="26" y="39" width="12" height="3" rx="1.5" fill="#F2A900"/><rect x="30" y="12" width="4" height="8" fill="#14213D"/><circle cx="32" cy="11" r="3" fill="#E76F51"/></svg>',
+ '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#2A9D8F"/><path d="M14 20 L22 28 L42 28 L50 20 L48 44 Q32 56 16 44Z" fill="#8C5A3C"/><circle cx="25" cy="34" r="7" fill="#fff"/><circle cx="39" cy="34" r="7" fill="#fff"/><circle cx="25" cy="34" r="3.5" fill="#14213D"/><circle cx="39" cy="34" r="3.5" fill="#14213D"/><path d="M29 41 L32 46 L35 41Z" fill="#F2A900"/></svg>',
+ '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#3D5A80"/><path d="M32 12 L37.5 25.5 L52 26.5 L41 35.5 L44.5 50 L32 42 L19.5 50 L23 35.5 L12 26.5 L26.5 25.5Z" fill="#F2A900"/><circle cx="28" cy="32" r="2" fill="#14213D"/><circle cx="36" cy="32" r="2" fill="#14213D"/><path d="M28 37 Q32 40 36 37" stroke="#14213D" stroke-width="2" fill="none"/></svg>',
+ '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#E76F51"/><circle cx="32" cy="30" r="15" fill="#FFE1C7"/><path d="M17 28 Q20 12 32 13 Q46 12 47 28 Q40 20 32 21 Q24 20 17 28Z" fill="#14213D"/><circle cx="27" cy="31" r="2" fill="#14213D"/><circle cx="37" cy="31" r="2" fill="#14213D"/><path d="M27 37 Q32 41 37 37" stroke="#14213D" stroke-width="2" fill="none"/><path d="M14 64 Q16 48 32 47 Q48 48 50 64Z" fill="#14213D"/></svg>'
+];
+const TONES=['Cercano','Directo','Motivador'],INTS=['Fútbol','Música','Cocina','Videojuegos','Emprendimiento'],WHENS=['Mañana','Tarde','Noche'];
+let T={av:0,name:'Tutor IA',tone:'Cercano',ints:[],when:'Noche'},D=null;
+function greet(c){const n=c.name||'Tutor IA';let g=c.tone==='Directo'?'Camila, soy '+n+'. Meta de esta semana: el punto de equilibrio de un negocio real. Partamos.':(c.tone==='Motivador'?'¡Hola, Camila! Soy '+n+'. Llevas 4 días de racha: esta semana vamos por la insignia del punto de equilibrio.':'Hola, Camila. Soy '+n+'. Esta semana tu meta es calcular el punto de equilibrio de un negocio real. Vamos paso a paso, a tu ritmo.');
+ if(c.ints.length)g+=' Cuando sirva, usaré ejemplos de '+c.ints.join(' y ').toLowerCase()+'.';g+=' Te recordaré tus repasos en la '+c.when.toLowerCase()+'.';return g}
+function paintAv(){document.getElementById('avatarBtn').innerHTML=AV[T.av];document.getElementById('avatarChat').innerHTML=AV[T.av];document.getElementById('tnameH').textContent=T.name}
+function renderCfg(){
+ document.getElementById('avs').innerHTML=AV.map((a,k)=>'<button class="avopt'+(k===D.av?' sel':'')+'" data-k="'+k+'" aria-label="Avatar '+(k+1)+'">'+a+'</button>').join('');
+ document.getElementById('tones').innerHTML=TONES.map(t=>'<button class="chip'+(t===D.tone?' sel':'')+'" data-t="'+t+'">'+t+'</button>').join('');
+ document.getElementById('ints').innerHTML=INTS.map(t=>'<button class="chip'+(D.ints.includes(t)?' sel':'')+'" data-i="'+t+'">'+t+'</button>').join('');
+ document.getElementById('whens').innerHTML=WHENS.map(t=>'<button class="chip'+(t===D.when?' sel':'')+'" data-w="'+t+'">'+t+'</button>').join('');
+ document.getElementById('pvAv').innerHTML=AV[D.av];document.getElementById('pvTxt').textContent=greet(D)}
+function openCfg(){D=JSON.parse(JSON.stringify(T));document.getElementById('tname').value=D.name;renderCfg();document.getElementById('cfgT').classList.add('on');document.getElementById('avatarBtn').classList.remove('hintme');const tp=document.getElementById('tip');if(tp)tp.remove();sfx.pop()}
+document.getElementById('avatarBtn').onclick=openCfg;document.getElementById('avatarChat').onclick=openCfg;
+document.getElementById('cfgT').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.k){D.av=+b.dataset.k;sfx.tick()}else if(b.dataset.t){D.tone=b.dataset.t;sfx.tick()}else if(b.dataset.i){const x=b.dataset.i;D.ints=D.ints.includes(x)?D.ints.filter(y=>y!==x):D.ints.concat(x).slice(-2);sfx.tick()}else if(b.dataset.w){D.when=b.dataset.w;sfx.tick()}else return;renderCfg()});
+document.getElementById('tname').oninput=e=>{D.name=e.target.value.trim()||'Tutor IA';document.getElementById('pvTxt').textContent=greet(D)};
+let simT=[];
+function closeCfg(){simT.forEach(clearTimeout);simT=[];document.getElementById('cfgT').classList.remove('on')}
+document.getElementById('cancelCfg').onclick=closeCfg;
+document.getElementById('saveCfg').onclick=()=>{closeCfg();T=D;paintAv();clearTimeout(timer);msgs.innerHTML='';i=0;add('ia',greet(T));['avatarBtn','avatarChat'].forEach(id=>{const e=document.getElementById(id);e.classList.remove('flash');void e.offsetWidth;e.classList.add('flash')});sfx.win();confetti(40);toast('Tu tutor ahora se llama '+T.name)};
+document.getElementById('simCfg').onclick=()=>{simT.forEach(clearTimeout);simT=[];const st=[
+ ()=>{D.av=1;renderCfg();sfx.tick()},
+ ()=>{const inp=document.getElementById('tname');let nm='Lumi',k=0;inp.value='';const ty=()=>{if(k<nm.length){inp.value+=nm[k++];sfx.send();simT.push(setTimeout(ty,180))}else{D.name=nm;document.getElementById('pvTxt').textContent=greet(D)}};ty()},
+ ()=>{D.tone='Motivador';renderCfg();sfx.tick()},
+ ()=>{D.ints=['Fútbol'];renderCfg();sfx.tick()},
+ ()=>{D.when='Tarde';renderCfg();sfx.tick()},
+ ()=>{document.getElementById('saveCfg').click()}];
+ st.forEach((f,k)=>simT.push(setTimeout(f,400+k*1500)))};
+paintAv();
+setTimeout(()=>{const tp=document.getElementById('tip');if(tp){tp.style.transition='opacity .6s';tp.style.opacity='0';setTimeout(()=>tp.remove(),700)}},8000);
 const script=[
  ['yo','¿Cuál es mi margen si vendo cada marraqueta a $150 y me cuesta $90 hacerla?'],
  ['ia','Buena pregunta. Antes de calcular: de esos $90, ¿qué parte cambia si haces una marraqueta más, y qué parte pagarías igual aunque no hornees nada?'],
@@ -346,7 +426,7 @@ const script=[
 ];
 const msgs=document.getElementById('msgs'),typing=document.getElementById('typing');
 let i=0,timer=null;
-function add(k,t){const d=document.createElement('div');const cls=k==='yo'?'yo':(k==='bridge'?'ia bridge':(k==='case'?'ia case':'ia'));d.className='m '+cls;const who=k==='yo'?'Camila':(k==='bridge'?'Tutor IA · puente entre asignaturas':(k==='case'?'Tutor IA · caso real':'Tutor IA'));d.innerHTML='<span class="who">'+who+'</span>'+t;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight}
+function add(k,t){const d=document.createElement('div');const cls=k==='yo'?'yo':(k==='bridge'?'ia bridge':(k==='case'?'ia case':'ia'));d.className='m '+cls;const who=k==='yo'?'Camila':(k==='bridge'?T.name+' · puente entre asignaturas':(k==='case'?T.name+' · caso real':T.name));d.innerHTML='<span class="who">'+who+'</span>'+t;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight}
 const spd=()=>parseFloat(document.getElementById('spd').value)||1;
 const readMs=t=>(1100+t.length*11)*spd();
 function step(){if(i>=script.length){document.getElementById('metaBar').style.width='60%';document.getElementById('metaTxt').textContent='60%';document.getElementById('streak').textContent='5';medal();return}
@@ -354,7 +434,7 @@ function step(){if(i>=script.length){document.getElementById('metaBar').style.wi
  if(k==='yo'){add(k,t);sfx.send();timer=setTimeout(step,readMs(t))}
  else{typing.style.display='inline-block';msgs.appendChild(typing);msgs.scrollTop=msgs.scrollHeight;timer=setTimeout(()=>{typing.style.display='none';add(k,t);sfx.pop();if(pts)setTimeout(()=>addXP(pts,msgs.lastChild),350);timer=setTimeout(step,readMs(t))},1500*spd())}}
 document.getElementById('play').onclick=()=>{clearTimeout(timer);msgs.innerHTML='';i=0;xp=320;document.getElementById('xp').textContent='320 XP';document.getElementById('xpBar').style.width='64%';document.getElementById('bdgPE').classList.remove('on');document.getElementById('streak').textContent='4';step()};
-document.getElementById('reset').onclick=()=>{clearTimeout(timer);msgs.innerHTML='';i=0;add('ia','Hola, Camila. Esta semana tu meta es calcular el punto de equilibrio de un negocio real. ¿Por dónde quieres partir?');document.getElementById('metaBar').style.width='35%';document.getElementById('metaTxt').textContent='35%'};
+document.getElementById('reset').onclick=()=>{clearTimeout(timer);msgs.innerHTML='';i=0;add('ia',greet(T));document.getElementById('metaBar').style.width='35%';document.getElementById('metaTxt').textContent='35%'};
 document.getElementById('reset').click();
 
 document.querySelectorAll('.opt').forEach(o=>o.onclick=()=>{
